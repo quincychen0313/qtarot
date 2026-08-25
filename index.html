@@ -12,11 +12,292 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./favicon.svg" />
     <title>qTarot 塔羅占卜</title>
+
     <script src="./config.js"></script>
     <script type="module" crossorigin src="./assets/index-CrCb5YwP.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B7xdoodt.css">
+
+    <style>
+      /* Hide the old single EN / 中文 button */
+      .locale-button.liquid-button {
+        display: none !important;
+      }
+
+      /* qTarot Liquid Glass segmented language switch */
+      .qtarot-language-segment {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px;
+        min-height: 46px;
+        border-radius: 999px;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(30, 37, 38, 0.72) 0%,
+            rgba(14, 20, 21, 0.82) 100%
+          );
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.10),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+          0 8px 26px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        overflow: hidden;
+        flex: 0 0 auto;
+      }
+
+      .qtarot-language-segment::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        top: 2px;
+        height: 1px;
+        pointer-events: none;
+        background:
+          linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.22),
+            transparent
+          );
+      }
+
+      .qtarot-language-segment button {
+        position: relative;
+        z-index: 1;
+        appearance: none;
+        -webkit-appearance: none;
+        border: 0;
+        outline: none;
+        min-width: 82px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: transparent;
+        color: rgba(235, 238, 237, 0.72);
+        font-family:
+          -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Display",
+          "SF Pro Text",
+          "Noto Sans TC",
+          sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 220ms ease,
+          color 220ms ease,
+          box-shadow 220ms ease,
+          transform 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .qtarot-language-segment button:hover {
+        color: rgba(255, 255, 255, 0.96);
+        transform: translateY(-1px);
+      }
+
+      .qtarot-language-segment button.is-active {
+        color: #252119;
+        background:
+          linear-gradient(
+            180deg,
+            #e9cf93 0%,
+            #d7b875 48%,
+            #c9a55e 100%
+          );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.52),
+          inset 0 -1px 0 rgba(93, 65, 20, 0.18),
+          0 4px 12px rgba(184, 145, 69, 0.18),
+          0 1px 3px rgba(0, 0, 0, 0.20);
+      }
+
+      .qtarot-language-segment button.is-active:hover {
+        color: #252119;
+        transform: none;
+      }
+
+      .qtarot-language-segment button:focus-visible {
+        outline: 2px solid rgba(233, 207, 147, 0.88);
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 720px) {
+        .qtarot-language-segment {
+          min-height: 42px;
+          padding: 4px;
+        }
+
+        .qtarot-language-segment button {
+          min-width: 68px;
+          height: 34px;
+          padding: 0 12px;
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .qtarot-language-segment button {
+          min-width: 62px;
+          padding: 0 10px;
+        }
+      }
+    </style>
   </head>
+
   <body>
     <div id="root"></div>
+
+    <script>
+      (() => {
+        const CONTROL_ID = "qtarot-language-segment";
+
+        function getOriginalLocaleButton() {
+          return document.querySelector(".locale-button.liquid-button");
+        }
+
+        function getCurrentLocale() {
+          const original = getOriginalLocaleButton();
+          if (!original) return null;
+
+          /*
+            Existing qTarot behavior:
+            - When current locale is zh-TW, original button displays "EN"
+            - When current locale is en, original button displays "中文"
+          */
+          const text = (original.textContent || "").trim();
+          return text === "EN" ? "zh-TW" : "en";
+        }
+
+        function updateSegmentState() {
+          const control = document.getElementById(CONTROL_ID);
+          const locale = getCurrentLocale();
+
+          if (!control || !locale) return;
+
+          control.querySelectorAll("button[data-locale]").forEach((button) => {
+            const active = button.dataset.locale === locale;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+
+          document.documentElement.lang =
+            locale === "zh-TW" ? "zh-Hant" : "en";
+        }
+
+        function switchLocale(targetLocale) {
+          const original = getOriginalLocaleButton();
+          const current = getCurrentLocale();
+
+          if (!original || !current || current === targetLocale) {
+            updateSegmentState();
+            return;
+          }
+
+          /*
+            Use the app's existing React click handler.
+            This preserves:
+            - localStorage
+            - current UI translations
+            - AI reading locale behavior
+            - all existing qTarot logic
+          */
+          original.click();
+
+          window.setTimeout(updateSegmentState, 0);
+          window.setTimeout(updateSegmentState, 80);
+          window.setTimeout(updateSegmentState, 200);
+        }
+
+        function createSegmentControl() {
+          const original = getOriginalLocaleButton();
+          const actions = document.querySelector(".topbar-actions");
+
+          if (!original || !actions) return;
+
+          let control = document.getElementById(CONTROL_ID);
+
+          if (!control) {
+            control = document.createElement("div");
+            control.id = CONTROL_ID;
+            control.className = "qtarot-language-segment";
+            control.setAttribute("role", "group");
+            control.setAttribute("aria-label", "Language");
+
+            control.innerHTML = `
+              <button
+                type="button"
+                data-locale="zh-TW"
+                aria-label="繁體中文"
+                aria-pressed="false"
+              >
+                繁中
+              </button>
+
+              <button
+                type="button"
+                data-locale="en"
+                aria-label="English"
+                aria-pressed="false"
+              >
+                English
+              </button>
+            `;
+
+            control
+              .querySelector('[data-locale="zh-TW"]')
+              .addEventListener("click", () => switchLocale("zh-TW"));
+
+            control
+              .querySelector('[data-locale="en"]')
+              .addEventListener("click", () => switchLocale("en"));
+
+            actions.insertBefore(control, original);
+          }
+
+          updateSegmentState();
+        }
+
+        /*
+          React renders after index.html loads, so watch the DOM until
+          the existing language button appears.
+        */
+        const observer = new MutationObserver(() => {
+          createSegmentControl();
+          updateSegmentState();
+        });
+
+        observer.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          characterData: true
+        });
+
+        document.addEventListener(
+          "DOMContentLoaded",
+          createSegmentControl,
+          { once: true }
+        );
+
+        window.addEventListener(
+          "load",
+          createSegmentControl,
+          { once: true }
+        );
+
+        window.setTimeout(createSegmentControl, 50);
+        window.setTimeout(createSegmentControl, 250);
+        window.setTimeout(createSegmentControl, 750);
+        window.setTimeout(createSegmentControl, 1500);
+      })();
+    </script>
   </body>
 </html>
