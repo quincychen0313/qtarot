@@ -1,4 +1,9 @@
-/* qTarot shake-to-draw V2: default ON, compact hint only. */
+/* qTarot shake-to-draw V3
+   - ON by default
+   - no separate permission/settings control
+   - compact hint beside the normal draw button
+   - exact copy: 搖兩下也可以抽牌 / Shake twice to draw
+*/
 .qtarot-shake-draw { display: none !important; }
 
 .qtarot-shake-hint {
@@ -13,31 +18,30 @@
   gap: 7px;
   border: 1px solid rgba(226, 205, 157, 0.13);
   border-radius: 999px;
-  color: rgba(223, 223, 216, 0.62);
-  background: linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.012)), rgba(10,14,15,.26);
+  color: rgba(223, 223, 216, 0.66);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.012)),
+    rgba(10,14,15,.26);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
   backdrop-filter: blur(16px) saturate(135%);
   -webkit-backdrop-filter: blur(16px) saturate(135%);
   font: 700 10px/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
   letter-spacing: .015em;
   white-space: nowrap;
-  cursor: default;
-  opacity: .82;
-  transition: color .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: .86;
+  transition:
+    color .18s ease,
+    border-color .18s ease,
+    background .18s ease,
+    opacity .18s ease,
+    transform .18s ease,
+    box-shadow .18s ease;
 }
 
 .qtarot-shake-hint[hidden] { display: none !important; }
-.qtarot-shake-hint[aria-disabled="true"] { pointer-events: none; }
-.qtarot-shake-hint.is-actionable {
-  cursor: pointer;
-  pointer-events: auto;
-  opacity: 1;
-  color: rgba(239,222,184,.90);
-  border-color: rgba(226,197,133,.24);
-  background: linear-gradient(135deg, rgba(226,197,133,.11), rgba(255,255,255,.02)), rgba(15,18,18,.44);
-}
-.qtarot-shake-hint.is-actionable:hover { transform: translateY(-1px); border-color: rgba(226,197,133,.40); }
-.qtarot-shake-hint:focus-visible { outline: 2px solid rgba(226,197,133,.80); outline-offset: 2px; }
 
 .qtarot-shake-mini-phone {
   position: relative;
@@ -48,6 +52,7 @@
   border-radius: 3px;
   opacity: .90;
 }
+
 .qtarot-shake-mini-phone::before,
 .qtarot-shake-mini-phone::after {
   content: "";
@@ -59,8 +64,19 @@
   border-top: 1px solid currentColor;
   border-bottom: 1px solid currentColor;
 }
-.qtarot-shake-mini-phone::before { left: -5px; border-left: 1px solid currentColor; border-radius: 3px 0 0 3px; }
-.qtarot-shake-mini-phone::after { right: -5px; border-right: 1px solid currentColor; border-radius: 0 3px 3px 0; }
+
+.qtarot-shake-mini-phone::before {
+  left: -5px;
+  border-left: 1px solid currentColor;
+  border-radius: 3px 0 0 3px;
+}
+
+.qtarot-shake-mini-phone::after {
+  right: -5px;
+  border-right: 1px solid currentColor;
+  border-radius: 0 3px 3px 0;
+}
+
 .qtarot-shake-mini-phone i {
   position: absolute;
   left: 50%;
@@ -72,26 +88,35 @@
   background: currentColor;
 }
 
-.qtarot-shake-hint[data-mode="ready"] .qtarot-shake-mini-phone { animation: qtarot-hint-breathe 3.4s ease-in-out infinite; }
+.qtarot-shake-hint[data-mode="ready"] .qtarot-shake-mini-phone {
+  animation: qtarot-hint-breathe 3.4s ease-in-out infinite;
+}
+
+/* The wording stays exactly the same after the first shake; only the visual state changes. */
 .qtarot-shake-hint[data-mode="progress"] {
   opacity: 1;
   color: #ead39a;
   border-color: rgba(234,211,154,.40);
   background: rgba(201,166,95,.10);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 4px 15px rgba(0,0,0,.12);
 }
-.qtarot-shake-hint[data-mode="progress"] .qtarot-shake-mini-phone { animation: qtarot-hint-wiggle .42s ease-in-out 1; }
+
+.qtarot-shake-hint[data-mode="progress"] .qtarot-shake-mini-phone {
+  animation: qtarot-hint-wiggle .42s ease-in-out 1;
+}
+
 .qtarot-shake-hint[data-mode="drawing"] {
   opacity: 1;
   color: #2a2115;
   border-color: rgba(246,220,161,.52);
   background: linear-gradient(180deg,#ead39a,#c8a25b);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 5px 14px rgba(184,145,69,.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    0 5px 14px rgba(184,145,69,.16);
 }
-.qtarot-shake-hint[data-mode="requesting"] .qtarot-shake-mini-phone { animation: qtarot-hint-pulse .8s ease-in-out infinite; }
-.qtarot-shake-hint[data-mode="denied"] {
-  color: rgba(244,184,177,.90);
-  border-color: rgba(235,143,132,.25);
-  background: rgba(116,44,38,.10);
+
+.qtarot-shake-hint[data-mode="drawing"] .qtarot-shake-mini-phone {
+  animation: qtarot-hint-wiggle .34s ease-in-out 2;
 }
 
 @keyframes qtarot-hint-breathe {
@@ -100,17 +125,28 @@
   94% { transform: rotate(5deg); }
   98% { transform: rotate(-2deg); }
 }
+
 @keyframes qtarot-hint-wiggle {
   0%,100% { transform: translateX(0) rotate(0); }
   25% { transform: translateX(-2px) rotate(-5deg); }
   50% { transform: translateX(2px) rotate(5deg); }
   75% { transform: translateX(-1px) rotate(-3deg); }
 }
-@keyframes qtarot-hint-pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
 
 @media (max-width:640px) {
-  .qtarot-shake-hint { min-height:24px; margin-top:7px; padding:4px 8px; gap:6px; font-size:9px; }
+  .qtarot-shake-hint {
+    min-height: 24px;
+    margin-top: 7px;
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 9px;
+  }
 }
+
 @media (prefers-reduced-motion:reduce) {
-  .qtarot-shake-hint, .qtarot-shake-hint * { animation:none !important; transition-duration:.01ms !important; }
+  .qtarot-shake-hint,
+  .qtarot-shake-hint * {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
 }
