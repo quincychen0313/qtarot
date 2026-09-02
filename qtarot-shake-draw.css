@@ -1,0 +1,273 @@
+.qtarot-shake-draw {
+  width: 100%;
+  margin: 16px 0 10px;
+}
+
+.qtarot-shake-draw > button {
+  position: relative;
+  width: 100%;
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(226, 205, 157, 0.16);
+  border-radius: 22px;
+  color: rgba(245, 244, 239, 0.94);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 16% 0%, rgba(229, 204, 148, 0.10), transparent 34%),
+    linear-gradient(180deg, rgba(30, 35, 35, 0.78), rgba(13, 18, 19, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  transition:
+    transform 180ms ease,
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease;
+}
+
+.qtarot-shake-draw > button::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.20), transparent);
+}
+
+.qtarot-shake-draw > button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(226, 205, 157, 0.28);
+}
+
+.qtarot-shake-draw > button:active:not(:disabled) {
+  transform: translateY(0) scale(0.995);
+}
+
+.qtarot-shake-draw > button:focus-visible {
+  outline: 2px solid rgba(226, 197, 133, 0.84);
+  outline-offset: 3px;
+}
+
+.qtarot-shake-draw > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.qtarot-shake-phone {
+  position: relative;
+  width: 30px;
+  height: 42px;
+  justify-self: center;
+  border: 1.5px solid rgba(232, 211, 166, 0.78);
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 0 22px rgba(218, 184, 112, 0.08);
+}
+
+.qtarot-shake-phone::before,
+.qtarot-shake-phone::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 7px;
+  height: 18px;
+  opacity: 0;
+  border-top: 1.5px solid rgba(230, 202, 141, 0.82);
+  border-bottom: 1.5px solid rgba(230, 202, 141, 0.82);
+  transition: opacity 180ms ease;
+}
+
+.qtarot-shake-phone::before {
+  left: -11px;
+  border-left: 1.5px solid rgba(230, 202, 141, 0.82);
+  border-radius: 7px 0 0 7px;
+}
+
+.qtarot-shake-phone::after {
+  right: -11px;
+  border-right: 1.5px solid rgba(230, 202, 141, 0.82);
+  border-radius: 0 7px 7px 0;
+}
+
+.qtarot-shake-phone i {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: rgba(232, 211, 166, 0.78);
+}
+
+.qtarot-shake-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qtarot-shake-copy b {
+  font-size: 14px;
+  font-weight: 760;
+  letter-spacing: 0.01em;
+}
+
+.qtarot-shake-copy small {
+  color: rgba(218, 222, 219, 0.58);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.qtarot-shake-state {
+  min-width: 48px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  color: rgba(222, 226, 223, 0.64);
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 10px;
+  font-weight: 760;
+  text-align: center;
+}
+
+.qtarot-shake-draw.is-enabled > button {
+  border-color: rgba(226, 197, 133, 0.28);
+  background:
+    radial-gradient(circle at 13% 0%, rgba(230, 199, 132, 0.17), transparent 36%),
+    linear-gradient(180deg, rgba(39, 38, 32, 0.80), rgba(15, 19, 19, 0.90));
+}
+
+.qtarot-shake-draw.is-enabled .qtarot-shake-state {
+  color: #272016;
+  border-color: rgba(246, 220, 161, 0.40);
+  background: linear-gradient(180deg, #ead39a, #c8a25b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.qtarot-shake-draw.is-enabled .qtarot-shake-phone::before,
+.qtarot-shake-draw.is-enabled .qtarot-shake-phone::after {
+  opacity: 1;
+}
+
+.qtarot-shake-draw.is-enabled .qtarot-shake-phone {
+  animation: qtarot-phone-breathe 2.6s ease-in-out infinite;
+}
+
+.qtarot-shake-draw.has-progress > button {
+  border-color: rgba(236, 202, 128, 0.50);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 0 0 3px rgba(219, 180, 98, 0.08),
+    0 14px 36px rgba(0, 0, 0, 0.20);
+}
+
+.qtarot-shake-draw.has-progress .qtarot-shake-phone {
+  animation: qtarot-phone-shake 480ms ease-in-out 1;
+}
+
+.qtarot-shake-draw.is-drawing > button {
+  pointer-events: none;
+}
+
+.qtarot-shake-draw[data-mode="denied"] > button,
+.qtarot-shake-draw[data-mode="unavailable"] > button {
+  border-color: rgba(220, 130, 130, 0.16);
+}
+
+.qtarot-shake-toast {
+  position: fixed;
+  z-index: 99999;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border: 1px solid rgba(225, 202, 150, 0.24);
+  border-radius: 999px;
+  color: rgba(248, 247, 242, 0.96);
+  background: rgba(18, 23, 24, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 16px 44px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  font-size: 13px;
+  font-weight: 720;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 16px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.qtarot-shake-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.qtarot-shake-toast[data-kind="draw"] {
+  color: #2b2114;
+  background: linear-gradient(180deg, rgba(239, 215, 163, 0.96), rgba(200, 162, 91, 0.96));
+}
+
+@keyframes qtarot-phone-breathe {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(-2deg); }
+  55% { transform: rotate(2deg); }
+}
+
+@keyframes qtarot-phone-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-4px) rotate(-4deg); }
+  40% { transform: translateX(4px) rotate(4deg); }
+  60% { transform: translateX(-3px) rotate(-3deg); }
+  80% { transform: translateX(3px) rotate(3deg); }
+}
+
+@media (max-width: 640px) {
+  .qtarot-shake-draw > button {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    min-height: 62px;
+    gap: 10px;
+    border-radius: 20px;
+  }
+
+  .qtarot-shake-phone {
+    width: 27px;
+    height: 38px;
+  }
+
+  .qtarot-shake-copy b {
+    font-size: 13px;
+  }
+
+  .qtarot-shake-copy small {
+    font-size: 10px;
+  }
+
+  .qtarot-shake-state {
+    min-width: 42px;
+    padding: 6px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qtarot-shake-draw *,
+  .qtarot-shake-toast {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
