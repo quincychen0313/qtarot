@@ -1,0 +1,31 @@
+{
+  "source": "Astrodoor public chart output",
+  "settings": { "zodiac": "tropical", "center": "geocentric", "houseSystem": "placidus", "nodeType": "true" },
+  "input": { "date": "1972-03-13", "time": "15:00", "lat": 25.05, "lon": 121.5, "timezone": 8, "timezoneId": "Asia/Taipei" },
+  "angles": {
+    "Ascendant": [4, 13, 11], "Descendant": [10, 13, 11],
+    "Midheaven": [1, 9, 55], "ImumCoeli": [7, 9, 55]
+  },
+  "houses": [
+    [4, 13, 11], [5, 8, 30], [6, 7, 39], [7, 9, 55], [8, 12, 39], [9, 13, 50],
+    [10, 13, 11], [11, 8, 30], [0, 7, 39], [1, 9, 55], [2, 12, 39], [3, 13, 50]
+  ],
+  "points": {
+    "Sun": { "position": [11, 22, 48], "house": 8, "retrograde": false },
+    "Moon": { "position": [10, 23, 5], "house": 7, "retrograde": false },
+    "Mercury": { "position": [0, 11, 2], "house": 9, "retrograde": false },
+    "Venus": { "position": [1, 6, 54], "house": 9, "retrograde": false },
+    "Mars": { "position": [1, 20, 54], "house": 10, "retrograde": false },
+    "Jupiter": { "position": [9, 5, 36], "house": 5, "retrograde": false },
+    "Saturn": { "position": [2, 1, 10], "house": 10, "retrograde": false },
+    "Uranus": { "position": [6, 17, 16], "house": 3, "retrograde": true },
+    "Neptune": { "position": [8, 5, 14], "house": 4, "retrograde": true },
+    "Pluto": { "position": [6, 0, 55], "house": 2, "retrograde": true }
+  },
+  "specialPoints": {
+    "TrueNode": { "position": [10, 4, 16], "house": 6 },
+    "SouthNode": { "position": [4, 4, 16], "house": 12 },
+    "Fortune": { "position": [3, 13, 27], "house": 11 },
+    "Vertex": { "position": [8, 9, 45], "house": 4 }
+  }
+}
