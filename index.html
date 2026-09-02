@@ -1,372 +1,140 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3efe7">
-  <meta name="description" content="qZodiac — 專業本命盤、精確行運、次限、太陽弧、日月返照、食相與正式合盤">
-  <title>qZodiac — Read your sky</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+  <meta name="theme-color" content="#101212" />
+  <meta name="description" content="以 78 張完整塔羅牌，陪你安靜看見問題、情緒與下一步。" />
+  <meta property="og:title" content="qTarot 塔羅占卜" />
+  <meta property="og:description" content="答案不在牌裡，它在你心裡。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.svg" />
+  <title>qTarot 塔羅占卜</title>
+  <script src="./config.js"></script>
+  <script type="module" crossorigin src="./assets/index-CrCb5YwP.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B7xdoodt.css">
+  
+<style>
+.locale-button.liquid-button{display:none!important}
+.qtarot-language-segment{
+  position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px;
+  min-height:46px;border-radius:999px;flex:0 0 auto;
+  background:linear-gradient(180deg,rgba(30,37,38,.72),rgba(14,20,21,.82));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),
+             inset 0 -1px 0 rgba(0,0,0,.22),
+             0 8px 26px rgba(0,0,0,.24);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  overflow:hidden
+}
+.qtarot-language-segment::before{
+  content:"";position:absolute;left:12px;right:12px;top:2px;height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)
+}
+.qtarot-language-segment button{
+  position:relative;z-index:1;appearance:none;-webkit-appearance:none;border:0;outline:0;
+  min-width:82px;height:36px;padding:0 16px;border-radius:999px;background:transparent;
+  color:rgba(235,238,237,.72);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Noto Sans TC",sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:.01em;cursor:pointer;white-space:nowrap;
+  transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .18s ease
+}
+.qtarot-language-segment button:hover{color:rgba(255,255,255,.96);transform:translateY(-1px)}
+.qtarot-language-segment button.is-active{
+  color:#252119;
+  background:linear-gradient(180deg,#e9cf93 0%,#d7b875 48%,#c9a55e 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.52),
+             inset 0 -1px 0 rgba(93,65,20,.18),
+             0 4px 12px rgba(184,145,69,.18)
+}
+.qtarot-language-segment button.is-active:hover{color:#252119;transform:none}
+.qtarot-language-segment button:focus-visible{
+  outline:2px solid rgba(233,207,147,.88);outline-offset:2px
+}
+@media(max-width:720px){
+  .qtarot-language-segment{min-height:42px;padding:4px}
+  .qtarot-language-segment button{min-width:68px;height:34px;padding:0 12px;font-size:12px}
+}
+@media(max-width:420px){
+  .qtarot-language-segment button{min-width:62px;padding:0 10px}
+}
+</style>
+
+  <link rel="stylesheet" href="./qtarot-shake-draw.css?v=20260902-auto-on-v3">
 </head>
 <body>
-  <div class="noise" aria-hidden="true"></div>
+  <div id="root"></div>
+  
+<script>
+(() => {
+  const CONTROL_ID="qtarot-language-segment";
 
-  <header class="topbar">
-    <a class="brand" href="#today" aria-label="qZodiac home">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <span>qZodiac</span>
-    </a>
+  function originalButton(){
+    return document.querySelector(".locale-button.liquid-button");
+  }
 
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <button class="nav-link active" data-view="today" data-i18n="navToday">今日</button>
-      <button class="nav-link" data-view="chart" data-i18n="navChart">星盤</button>
-      <button class="nav-link" data-view="prediction" data-i18n="navPrediction">推運</button>
-      <button class="nav-link" data-view="match" data-i18n="navMatch">合盤</button>
-    </nav>
+  function currentLocale(){
+    const original=originalButton();
+    if(!original) return null;
+    return (original.textContent||"").trim()==="EN" ? "zh-TW" : "en";
+  }
 
-    <div class="header-actions">
-      <button class="language-switch" id="languageSwitch" aria-label="Switch language">
-        <span class="lang-option active">中</span>
-        <span class="lang-option">EN</span>
-      </button>
-      <button class="round-button" id="themeToggle" aria-label="Toggle theme">☾</button>
-    </div>
-  </header>
+  function sync(){
+    const control=document.getElementById(CONTROL_ID);
+    const locale=currentLocale();
+    if(!control||!locale) return;
+    control.querySelectorAll("button[data-locale]").forEach(button=>{
+      const active=button.dataset.locale===locale;
+      button.classList.toggle("is-active",active);
+      button.setAttribute("aria-pressed",active?"true":"false");
+    });
+    document.documentElement.lang=locale==="zh-TW"?"zh-Hant":"en";
+  }
 
-  <main>
-    <section class="view active" id="todayView" data-view-panel="today">
-      <div class="hero-shell">
-        <div class="hero-copy">
-          <div class="eyebrow"><span></span><span data-i18n="eyebrow">你的天空，從這裡開始</span></div>
-          <h1 data-i18n="heroTitle">不是標籤。<br><em>是你的宇宙座標。</em></h1>
-          <p data-i18n="heroBody">以出生時間與地點，讀出太陽、月亮、上升與完整本命星盤。</p>
-          <button class="primary-button" data-jump="chart">
-            <span data-i18n="createChart">建立我的星盤</span>
-            <span aria-hidden="true">↗</span>
-          </button>
-        </div>
+  function switchTo(locale){
+    const original=originalButton();
+    const current=currentLocale();
+    if(!original||!current||current===locale){sync();return;}
+    original.click();
+    setTimeout(sync,0);
+    setTimeout(sync,80);
+    setTimeout(sync,200);
+  }
 
-        <div class="orbit-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="orbit orbit-three"></div>
-          <div class="celestial-core">
-            <span class="core-glyph">☉</span>
-            <span class="core-label">YOU</span>
-          </div>
-          <span class="orbit-dot dot-one"></span>
-          <span class="orbit-dot dot-two"></span>
-          <span class="orbit-dot dot-three"></span>
-          <span class="floating-glyph glyph-one">♓</span>
-          <span class="floating-glyph glyph-two">☾</span>
-          <span class="floating-glyph glyph-three">♄</span>
-        </div>
-      </div>
+  function ensure(){
+    const original=originalButton();
+    const actions=document.querySelector(".topbar-actions");
+    if(!original||!actions) return;
 
-      <div class="content-grid today-grid">
-        <article class="panel daily-card">
-          <div class="panel-heading">
-            <div>
-              <span class="kicker" data-i18n="dailyReading">今日指引</span>
-              <h2 id="dailyDate">SEP 01</h2>
-            </div>
-            <div class="period-toggle" aria-label="Horoscope period">
-              <button class="active" type="button" data-period="daily" data-i18n="dailyTab">每日</button>
-              <button type="button" data-period="weekly" data-i18n="weeklyTab">每週</button>
-            </div>
-          </div>
-          <div class="daily-sign-row">
-            <div class="sign-emblem" id="dailySignGlyph">☉</div>
-            <div>
-              <p class="overline" data-i18n="transitBasis">依你的完整本命盤</p>
-              <h3 id="dailySignName" data-i18n="realTransits">真實行運交叉相位</h3>
-            </div>
-          </div>
-          <blockquote id="dailyMessage">正在計算當下星象與本命盤的精確相位。</blockquote>
-          <div class="transit-list" id="transitList" aria-live="polite"></div>
-          <div class="score-row">
-            <div><span data-i18n="activeTransits">有效相位</span><strong id="energyScore">—</strong></div>
-            <div><span data-i18n="exactTransits">精確 ≤1°</span><strong id="loveScore">—</strong></div>
-            <div><span data-i18n="challengingTransits">張力相位</span><strong id="focusScore">—</strong></div>
-          </div>
-        </article>
+    let control=document.getElementById(CONTROL_ID);
+    if(!control){
+      control=document.createElement("div");
+      control.id=CONTROL_ID;
+      control.className="qtarot-language-segment";
+      control.setAttribute("role","group");
+      control.setAttribute("aria-label","Language");
+      control.innerHTML=`
+        <button type="button" data-locale="zh-TW" aria-pressed="false">繁中</button>
+        <button type="button" data-locale="en" aria-pressed="false">English</button>`;
+      control.querySelector('[data-locale="zh-TW"]').addEventListener("click",()=>switchTo("zh-TW"));
+      control.querySelector('[data-locale="en"]').addEventListener("click",()=>switchTo("en"));
+      actions.insertBefore(control,original);
+    }
+    sync();
+  }
 
-        <article class="panel quick-card">
-          <div class="panel-heading">
-            <div>
-              <span class="kicker" data-i18n="quickSign">快速星座判定</span>
-              <h2 data-i18n="findSun">找出太陽星座</h2>
-            </div>
-            <span class="line-icon">☼</span>
-          </div>
-          <label class="field-label" for="quickBirthday" data-i18n="birthday">生日</label>
-          <div class="inline-form">
-            <input id="quickBirthday" type="date" value="1972-03-13">
-            <button class="square-action" id="quickCalculate" aria-label="Calculate">→</button>
-          </div>
-          <div class="quick-result" id="quickResult">
-            <span class="quick-glyph">♓</span>
-            <span><small data-i18n="yourSun">你的太陽星座</small><strong>雙魚座 Pisces</strong></span>
-          </div>
-        </article>
-      </div>
-    </section>
+  const observer=new MutationObserver(()=>{ensure();sync();});
+  observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  document.addEventListener("DOMContentLoaded",ensure,{once:true});
+  window.addEventListener("load",ensure,{once:true});
+  setTimeout(ensure,50);setTimeout(ensure,250);setTimeout(ensure,750);setTimeout(ensure,1500);
+})();
+</script>
 
-    <section class="view" id="chartView" data-view-panel="chart">
-      <div class="section-intro">
-        <div>
-          <span class="kicker" data-i18n="natalKicker">NATAL CHART</span>
-          <h1 data-i18n="chartTitle">讀懂你出生那一刻的天空</h1>
-        </div>
-        <p data-i18n="chartDescription">時間決定上升與宮位，地點決定地平線。資料越完整，星盤越準確。</p>
-      </div>
-
-      <div class="chart-layout">
-        <aside class="panel birth-panel">
-          <form id="birthForm">
-            <div class="form-section-title">
-              <span>01</span>
-              <div><strong data-i18n="birthData">出生資料</strong><small data-i18n="requiredFields">所有欄位皆為計算必要資料</small></div>
-            </div>
-
-            <label class="field-label" for="birthName" data-i18n="nameLabel">名稱</label>
-            <input id="birthName" type="text" value="Quincy" autocomplete="name">
-
-            <div class="two-fields">
-              <label><span class="field-label" data-i18n="dateLabel">出生日期</span><input id="birthDate" type="date" value="1972-03-13" required></label>
-              <label id="birthTimeField"><span class="field-label" data-i18n="timeLabel">出生時間</span><input id="birthTime" type="time" value="15:00" required></label>
-            </div>
-
-            <label class="field-label" for="birthTimeMode" data-i18n="timeModeLabel">出生時間可信度</label>
-            <select id="birthTimeMode" aria-describedby="birthTimeNotice"></select>
-
-            <label id="birthTimeRangeField" hidden><span class="field-label" data-i18n="timeRangeLabel">大概時段</span><select id="birthTimeRange"></select></label>
-            <p class="time-accuracy-notice" id="birthTimeNotice" hidden></p>
-
-            <fieldset class="rectification-fields" id="rectificationFields" hidden>
-              <legend data-i18n="rectificationTitle">人工回推出生時間</legend>
-              <p data-i18n="rectificationBody">輸入經人工或事件回推後選定的候選時間。所有依賴時間的結果都會永久標示為「回推可能」。</p>
-              <div class="two-fields">
-                <label><span class="field-label" data-i18n="rectificationMethod">回推方式</span><select id="rectificationMethod"><option value="manual" data-i18n="manualRectification">人工判定</option><option value="event" data-i18n="eventRectification">人生事件回推</option></select></label>
-                <label><span class="field-label" data-i18n="rectificationConfidence">可信度</span><select id="rectificationConfidence"><option value="low" data-i18n="confidenceLow">低</option><option value="medium" selected data-i18n="confidenceMedium">中</option><option value="high" data-i18n="confidenceHigh">高</option></select></label>
-              </div>
-              <label><span class="field-label" data-i18n="rectificationNote">回推依據／備註</span><textarea id="rectificationNote" rows="3" data-i18n-placeholder="rectificationPlaceholder" placeholder="例如：以搬遷、婚姻、職涯轉折等事件交叉比對"></textarea></label>
-              <label class="confirmation-row"><input id="rectificationConsent" type="checkbox"><span data-i18n="rectificationConsent">我了解這是一張完整的可能星盤，不是已確認出生證明。</span></label>
-            </fieldset>
-
-            <label class="field-label" for="birthCity" data-i18n="cityLabel">出生城市</label>
-            <select id="birthCity"></select>
-
-            <div class="two-fields compact-fields">
-              <label><span class="field-label" data-i18n="latitude">緯度</span><input id="birthLat" type="number" step="0.0001" value="24.1477"></label>
-              <label><span class="field-label" data-i18n="longitude">經度</span><input id="birthLon" type="number" step="0.0001" value="120.6736"></label>
-            </div>
-
-            <label class="field-label" for="birthTimezone" data-i18n="timezone">時區（出生當時）</label>
-            <select id="birthTimezone"></select>
-
-            <button class="primary-button full-width" type="submit">
-              <span data-i18n="calculateChart">計算我的星盤</span><span>✦</span>
-            </button>
-            <p class="form-note" data-i18n="privacyNote">出生資料只儲存在你的瀏覽器中。</p>
-          </form>
-        </aside>
-
-        <div class="chart-results">
-          <article class="panel chart-card">
-            <div class="panel-heading chart-card-heading">
-              <div>
-                <span class="kicker" data-i18n="houseSystem">PLACIDUS · TROPICAL · TRUE NODE</span>
-                <h2 id="chartOwner">Quincy's chart</h2>
-              </div>
-              <button class="text-button" id="saveChart"><span data-i18n="save">儲存</span> ＋</button>
-            </div>
-            <div class="chart-canvas-wrap">
-              <svg id="natalChart" viewBox="0 0 600 600" role="img" aria-label="Natal chart wheel"></svg>
-              <div class="chart-center-label"><span id="centerSunGlyph">♓</span><small data-i18n="yourSky">YOUR SKY</small></div>
-            </div>
-            <div class="engine-status" id="engineStatus"><span></span><span data-i18n="engineLoading">正在載入天文計算引擎…</span></div>
-            <p class="chart-accuracy-notice" id="chartAccuracyNotice" hidden></p>
-          </article>
-
-          <nav class="detail-tabs" id="detailTabs" aria-label="Chart detail sections">
-            <button class="active" type="button" data-detail="overview" data-i18n="tabOverview">總覽</button>
-            <button type="button" data-detail="positions" data-i18n="tabPositions">星位</button>
-            <button type="button" data-detail="houses" data-i18n="tabHouses">宮位</button>
-            <button type="button" data-detail="aspects" data-i18n="tabAspects">相位</button>
-            <button type="button" data-detail="angles" data-i18n="tabAngles">四軸與交點</button>
-          </nav>
-
-          <section class="detail-panel active" data-detail-panel="overview">
-            <div class="big-three" id="bigThree"></div>
-            <article class="panel insight-card">
-              <div class="insight-header">
-                <span class="ai-mark">✦</span>
-                <div><span class="kicker" data-i18n="evidenceInsight">EVIDENCE-LINKED INSIGHT</span><h2 data-i18n="personalityReading">個人性格整合解讀</h2></div>
-              </div>
-              <p id="insightText"></p>
-              <div class="keyword-row" id="keywordRow"></div>
-              <button class="secondary-button" id="refreshInsight" data-i18n="regenerate">切換解讀角度</button>
-            </article>
-            <article class="panel professional-summary-card">
-              <div class="panel-heading"><div><span class="kicker">PROFESSIONAL SUMMARY</span><h2 data-i18n="professionalSummary">專業盤勢摘要</h2></div><span class="line-icon">✦</span></div>
-              <div class="summary-grid" id="professionalSummary"></div>
-              <div class="calculation-provenance" id="calculationProvenance"></div>
-            </article>
-          </section>
-
-          <section class="detail-panel" data-detail-panel="positions">
-            <article class="panel positions-card">
-              <div class="panel-heading"><div><span class="kicker" data-i18n="positions">PLANET POSITIONS</span><h2 data-i18n="planetTable">完整星位表</h2></div><span class="line-icon">☿</span></div>
-              <div class="professional-table" id="planetTable"></div>
-            </article>
-          </section>
-
-          <section class="detail-panel" data-detail-panel="houses">
-            <article class="panel positions-card">
-              <div class="panel-heading"><div><span class="kicker">PLACIDUS HOUSES</span><h2 data-i18n="houseTable">十二宮、宮主星與 Almuten</h2></div><span class="line-icon">⌂</span></div>
-              <div class="professional-table" id="houseTable"></div>
-            </article>
-          </section>
-
-          <section class="detail-panel" data-detail-panel="aspects">
-            <article class="panel positions-card">
-              <div class="panel-heading"><div><span class="kicker">ASPECT MATRIX</span><h2 data-i18n="aspectTable">完整相位與容許度</h2></div><span class="line-icon">△</span></div>
-              <div class="professional-table" id="aspectTable"></div>
-            </article>
-          </section>
-
-          <section class="detail-panel" data-detail-panel="angles">
-            <article class="panel positions-card">
-              <div class="panel-heading"><div><span class="kicker">ANGLES & POINTS</span><h2 data-i18n="angleTable">四大尖軸與特殊交點</h2></div><span class="line-icon">ASC</span></div>
-              <div class="professional-table" id="angleTable"></div>
-            </article>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" id="predictionView" data-view-panel="prediction">
-      <div class="section-intro">
-        <div><span class="kicker" data-i18n="predictionKicker">FORECASTING</span><h1 data-i18n="predictionTitle">把未來的星象變成可查證的時間點</h1></div>
-        <p data-i18n="predictionDescription">精確行運事件、次限推運與太陽返照盤；每個結果都附方法、時間與容許度。</p>
-      </div>
-
-      <div class="prediction-layout">
-        <form class="panel prediction-form" id="predictionForm">
-          <div class="panel-heading"><div><span class="kicker" data-i18n="forecastSettings">FORECAST SETTINGS</span><h2 data-i18n="forecastTarget">預測目標</h2></div><span class="line-icon">◴</span></div>
-          <label><span class="field-label" data-i18n="targetDate">目標日期</span><input id="predictionTargetDate" type="date" required></label>
-          <label><span class="field-label" data-i18n="transitWindow">精確行運搜尋範圍</span><select id="predictionWindow"><option value="7" data-i18n="next7Days">未來7天</option><option value="30" selected data-i18n="next30Days">未來30天</option><option value="90" data-i18n="next90Days">未來90天</option></select></label>
-          <label><span class="field-label" data-i18n="returnLocation">太陽返照地點</span><select id="returnCity"></select></label>
-          <p class="calculation-note" data-i18n="predictionMethodNote">次限採一日一年法；太陽返照以太陽回到本命黃經的精確時刻計算。</p>
-          <button class="primary-button full-width" type="submit"><span data-i18n="calculateForecast">計算專業推運</span><span>↗</span></button>
-        </form>
-
-        <div class="prediction-results">
-          <div class="panel prediction-status" id="predictionStatus" data-i18n="predictionReady">選擇日期後開始計算。出生時間未知時不會產生完整推運。</div>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="exactTransitKicker">EXACT TRANSITS</span><h2 data-i18n="exactTransitTitle">精確行運事件</h2></div><strong id="exactTransitCount">—</strong></div>
-            <p class="method-line" id="transitMethodLine"></p>
-            <div class="professional-table prediction-table" id="exactTransitTable"></div>
-          </article>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="progressionKicker">SECONDARY PROGRESSIONS</span><h2 data-i18n="progressionTitle">次限推運</h2></div><strong id="progressedAge">—</strong></div>
-            <p class="method-line" id="progressionMethodLine"></p>
-            <div class="professional-table prediction-table" id="progressionPositionTable"></div>
-            <h3 class="table-section-title" data-i18n="progressionAspects">次限 × 本命相位</h3>
-            <div class="professional-table prediction-table" id="progressionAspectTable"></div>
-          </article>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="solarArcKicker">SOLAR ARC</span><h2 data-i18n="solarArcTitle">太陽弧推運</h2></div><strong id="solarArcValue">—</strong></div>
-            <p class="method-line" id="solarArcMethodLine"></p>
-            <div class="professional-table prediction-table" id="solarArcPositionTable"></div>
-            <h3 class="table-section-title" data-i18n="solarArcAspects">太陽弧 × 本命相位</h3>
-            <div class="professional-table prediction-table" id="solarArcAspectTable"></div>
-          </article>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="solarReturnKicker">SOLAR RETURN</span><h2 data-i18n="solarReturnTitle">太陽返照盤</h2></div><strong id="solarReturnYear">—</strong></div>
-            <p class="method-line" id="solarReturnMethodLine"></p>
-            <div class="return-big-three" id="solarReturnBigThree"></div>
-            <div class="professional-table prediction-table" id="solarReturnTable"></div>
-          </article>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="lunarReturnKicker">LUNAR RETURNS</span><h2 data-i18n="lunarReturnTitle">月亮返照</h2></div><strong id="lunarReturnCount">—</strong></div>
-            <p class="method-line" id="lunarReturnMethodLine"></p>
-            <div class="professional-table prediction-table" id="lunarReturnTable"></div>
-          </article>
-
-          <article class="panel prediction-card">
-            <div class="prediction-card-heading"><div><span class="kicker" data-i18n="eclipseKicker">ECLIPSES</span><h2 data-i18n="eclipseTitle">日食、月食與本命觸發</h2></div><strong id="eclipseCount">—</strong></div>
-            <p class="method-line" id="eclipseMethodLine"></p>
-            <div class="professional-table prediction-table" id="eclipseTable"></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" id="matchView" data-view-panel="match">
-      <div class="section-intro">
-        <div><span class="kicker" data-i18n="synastryKicker">SYNASTRY</span><h1 data-i18n="matchTitle">不是誰配誰，是彼此如何影響</h1></div>
-        <p data-i18n="matchDescription">比較兩張星盤的情緒、溝通、吸引力與長期穩定度。</p>
-      </div>
-
-      <div class="match-layout">
-        <form class="panel match-form" id="matchForm">
-          <div class="person-block" data-person="a">
-            <div class="person-heading"><span>A</span><input id="personAName" value="Quincy" aria-label="Person A name"></div>
-            <div class="three-fields">
-              <input id="personADate" type="date" value="1972-03-13" required>
-              <input id="personATime" type="time" value="15:00" required>
-              <select id="personACity"></select>
-            </div>
-          </div>
-          <div class="relationship-symbol" aria-hidden="true"><span></span>✦<span></span></div>
-          <div class="person-block" data-person="b">
-            <div class="person-heading"><span>B</span><input id="personBName" value="Someone" aria-label="Person B name"></div>
-            <div class="three-fields">
-              <input id="personBDate" type="date" value="1990-10-20" required>
-              <input id="personBTime" type="time" value="12:00" required>
-              <select id="personBCity"></select>
-            </div>
-          </div>
-          <button class="primary-button full-width" type="submit"><span data-i18n="compareCharts">比較兩張星盤</span><span>↗</span></button>
-        </form>
-
-        <div class="panel match-result" id="matchResult">
-          <div class="synastry-heading">
-            <div><span class="kicker" data-i18n="formalSynastry">FORMAL SYNASTRY</span><h2 id="matchHeadline">雙人交叉相位與雙向落宮</h2><p id="matchSummary">只列出進入容許度的正式相位，不把任意角度硬配成最近相位。</p></div>
-          </div>
-          <div class="synastry-stats" id="synastryStats"></div>
-          <h3 class="table-section-title" data-i18n="crossAspects">A × B 交叉相位</h3>
-          <div class="professional-table compact-table" id="synastryAspectTable"></div>
-          <h3 class="table-section-title" data-i18n="houseOverlays">雙向落宮</h3>
-          <div class="overlay-grid"><div><h4 id="overlayATitle">A 落入 B 宮位</h4><div id="overlayAInB"></div></div><div><h4 id="overlayBTitle">B 落入 A 宮位</h4><div id="overlayBInA"></div></div></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <button class="active" data-view="today"><span>☼</span><small data-i18n="navToday">今日</small></button>
-    <button data-view="chart"><span>◎</span><small data-i18n="navChart">星盤</small></button>
-    <button data-view="prediction"><span>◴</span><small data-i18n="navPrediction">推運</small></button>
-    <button data-view="match"><span>∞</span><small data-i18n="navMatch">合盤</small></button>
-  </nav>
-
-  <div class="toast" id="toast" role="status"></div>
-
-  <script src="vendor/astronomy.browser.min.js"></script>
-  <script src="astro-core.js"></script>
-  <script src="professional-core.js"></script>
-  <script src="prediction-core.js"></script>
-  <script src="app.js"></script>
+  <script defer src="./qtarot-shake-draw.js?v=20260902-auto-on-v3"></script>
 </body>
 </html>
